@@ -9,11 +9,14 @@ Default method ("color_distance")
    noise is not mistaken for a garment).
 4. Clean the binary mask with morphological closing/opening.
 5. Keep the largest connected region (plus other big regions, e.g. separate
-   sleeves) and take its bounding rectangle.
+   sleeves) and take its bounding rectangle. Large enclosed holes (e.g. the
+   gap between an arm and the torso) are kept as background.
 
 Alternative method ("grabcut")
 ------------------------------
 OpenCV's GrabCut, initialised with a rectangle inset from the image border.
+If GrabCut fails on an image, the code falls back to the colour-distance
+method and adds a warning.
 
 Both are heuristics. They work best on a plain, evenly lit background and fail
 on cluttered scenes, strong shadows, and garments coloured like the background.
@@ -37,6 +40,7 @@ COMPLEX_BG_SPREAD = 18.0      # border colour spread above this => background no
 LOW_CONTRAST_DELTA = 25.0     # mean garment distance below this => similar to background
 MIN_AREA_FRACTION = 0.01      # regions smaller than 1% of the image are ignored
 KEEP_FRACTION = 0.10          # keep regions >= 10% of the largest one (e.g. sleeves)
+MIN_HOLE_FRACTION = 0.005     # holes smaller than 0.5% of the image are filled in
 
 METHODS = ("color_distance", "grabcut")
 
@@ -110,19 +114,35 @@ def clean_mask(mask: np.ndarray) -> np.ndarray:
 def select_garment(mask: np.ndarray):
     """Pick the garment contour(s) from a binary mask.
 
+    Keeps the largest outer contour plus other big ones, fills them, then
+    carves large interior holes back out as background.
+
     Returns ``(filled_mask, bbox)`` or ``None`` if nothing garment-sized exists.
     """
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
+    contours, hier = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours or hier is None:
         return None
-    areas = [cv2.contourArea(c) for c in contours]
-    largest = max(areas)
+    hier = hier[0]
+    outer = [i for i in range(len(contours)) if hier[i][3] == -1]
+    areas = {i: cv2.contourArea(contours[i]) for i in outer}
+    largest = max(areas.values())
     if largest < MIN_AREA_FRACTION * mask.size:
         return None
-    kept = [c for c, a in zip(contours, areas) if a >= KEEP_FRACTION * largest]
+    kept = [i for i in outer if areas[i] >= KEEP_FRACTION * largest]
+
     filled = np.zeros_like(mask)
-    cv2.drawContours(filled, kept, -1, 255, thickness=cv2.FILLED)
-    x, y, w, h = cv2.boundingRect(np.vstack(kept))
+    cv2.drawContours(filled, [contours[i] for i in kept], -1, 255, thickness=cv2.FILLED)
+
+    # carve real holes (e.g. gap between arm and torso) back out
+    holes = [
+        contours[j]
+        for j in range(len(contours))
+        if hier[j][3] in kept
+        and cv2.contourArea(contours[j]) >= MIN_HOLE_FRACTION * mask.size
+    ]
+    cv2.drawContours(filled, holes, -1, 0, thickness=cv2.FILLED)
+
+    x, y, w, h = cv2.boundingRect(np.vstack([contours[i] for i in kept]))
     return filled, (int(x), int(y), int(w), int(h))
 
 
@@ -152,7 +172,14 @@ def localize_garment(
 
     threshold = None
     if method == "grabcut":
-        raw = grabcut_mask(prep.resized_bgr)
+        try:
+            raw = grabcut_mask(prep.resized_bgr)
+        except cv2.error:
+            warnings.append(
+                "GrabCut failed on this image; fell back to colour distance."
+            )
+            method = "color_distance"
+            raw, threshold = threshold_distance(dist, min_delta)
     else:
         raw, threshold = threshold_distance(dist, min_delta)
 
@@ -200,7 +227,7 @@ def localize_garment(
 
     inside_mean = float(dist[mask > 0].mean()) if np.any(mask) else 0.0
     if inside_mean < LOW_CONTRAST_DELTA:
-        warnings.append(
+         warnings.append(
             "Low colour contrast between garment and background; the box may be "
             "incomplete."
         )
