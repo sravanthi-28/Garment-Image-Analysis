@@ -1,0 +1,13 @@
+file,width,height,format,file_size_kb,mean_brightness,bbox_original_xywh,foreground_pct,background_pct,time_ms,warnings
+image_01.jpeg,1600,1200,JPEG,124.9,86.85,"[194, 0, 1344, 1153]",67.52,32.48,76.17,Background looks non-uniform (cluttered or gradient). The bounding box may include background objects.
+image_02.jpeg,1600,1200,JPEG,132.34,82.24,"[78, 72, 1341, 1128]",67.58,32.42,31.35,
+image_03.jpeg,1600,1200,JPEG,116.54,103.75,"[16, 0, 1516, 1200]",72.48,27.52,29.78,
+image_04.jpeg,1600,1200,JPEG,103.67,79.15,"[28, 206, 1500, 681]",33.99,66.01,31.08,
+image_05.jpeg,1200,1600,JPEG,375.61,135.1,"[0, 0, 1200, 1578]",67.17,32.83,33.64,"Background looks non-uniform (cluttered or gradient). The bounding box may include background objects. | The detected region touches most image edges: the garment may be cropped, or the background is not uniform."
+image_06.jpeg,1200,1600,JPEG,70.16,108.03,"[0, 0, 888, 1600]",50.15,49.85,30.53,"Background looks non-uniform (cluttered or gradient). The bounding box may include background objects. | The detected region touches most image edges: the garment may be cropped, or the background is not uniform."
+image_07.jpeg,1600,1200,JPEG,184.38,121.15,"[0, 0, 1600, 1200]",51.61,48.39,30.96,"Background looks non-uniform (cluttered or gradient). The bounding box may include background objects. | The detected region touches most image edges: the garment may be cropped, or the background is not uniform."
+image_08.jpeg,1600,1200,JPEG,241.14,125.91,"[0, 0, 1600, 1200]",80.78,19.22,32.8,"Background looks non-uniform (cluttered or gradient). The bounding box may include background objects. | The detected region touches most image edges: the garment may be cropped, or the background is not uniform."
+image_09.jpeg,1200,1600,JPEG,160.61,130.03,"[0, 522, 1200, 878]",7.15,92.85,24.43,Background looks non-uniform (cluttered or gradient). The bounding box may include background objects.
+image_10.jpeg,1600,1200,JPEG,148.82,129.31,"[0, 194, 1600, 716]",40.1,59.9,27.49,Background looks non-uniform (cluttered or gradient). The bounding box may include background objects.
+image_11.jpeg,1600,1200,JPEG,108.2,122.08,"[0, 159, 1509, 891]",60.61,39.39,30.98,
+image_12.jpeg,1600,1200,JPEG,182.82,124.24,"[0, 0, 1447, 1200]",62.45,37.55,32.16,"Background looks non-uniform (cluttered or gradient). The bounding box may include background objects. | The detected region touches most image edges: the garment may be cropped, or the background is not uniform."
