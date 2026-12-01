@@ -11,7 +11,7 @@ OpenCV / NumPy techniques (no deep learning).
 
 **Repository:** https://github.com/sravanthi-28/Garment-Image-Analysis
 
-**Demo video:** `ADD YOUR DEMO LINK HERE`
+**Demo video:** https://drive.google.com/file/d/1Ol3OWgCHFn6rgGxdwZfm_wTcb8NCebAw/view?usp=sharing
 
 ## Features
 | Requirement | Where |
@@ -39,13 +39,15 @@ garment_analysis/
 ├── scripts/batch_test.py   # run a folder of images, save comparisons + CSV
 ├── tests/test_pipeline.py  # synthetic-image tests
 ├── samples/                # 12 test images (own photos)
+│   ├── synthetic_demo/     # generated images for smoke tests only
+│   └── invalid/            # deliberately broken file for the error-handling test
 ├── results/                # generated comparisons + results.csv
 ├── requirements.txt
 └── requirements-dev.txt    # test dependencies (pytest)
 ```
 
 ## Setup
-Developed and tested with Python 3.14 on Windows (Python 3.9+ should also work).
+Developed and tested with Python 3.14 on Windows.
 
 **Windows (PowerShell)**
 ```powershell
@@ -130,7 +132,7 @@ The next step (AI-based garment segmentation) is intended to replace the localiz
 rest are written to be reused.
 
 ## Test images and results
-All 12 images in `samples/` (`image_01.jpeg` to `image_12.jpeg`) are **my own photos** (taken with a phone, no people or personal data), so there are no licensing restrictions. Results are from the default colour-distance method. The full per-image output is in [`results/results.csv`](results/results.csv), and each image has an original-vs-processed picture in [`results/`](results/). `samples/synthetic_demo/` holds a few generated images used only for quick smoke tests; they are not part of the 12 test photos.
+All 12 images in `samples/` (`image_01.jpeg` to `image_12.jpeg`) are **my own photos** (taken with a phone, no people or personal data), so there are no licensing restrictions. Results are from the default colour-distance method. The full per-image output is in [`results/results.csv`](results/results.csv), and each image has an original-vs-processed picture in [`results/`](results/). The error-handling test is shown at the end of this section. `samples/synthetic_demo/` holds a few generated images used only for quick smoke tests; they are not part of the 12 test photos.
 
 ### Summary of results
 
@@ -168,7 +170,7 @@ Summary: the method works well when there is a plain background and a visible bo
 | `image_11` | 1600x1200 | 122.08 | (0, 159, 1509, 891) | 60.61 | 39.39 | 36.90 | 0 |
 | `image_12` | 1600x1200 | 124.24 | (0, 0, 1447, 1200) | 63.09 | 36.91 | 31.40 | 2 |
 
-Foreground/background percentages are **heuristic estimates** (mask pixels / all pixels), not semantic segmentation. Brightness is the mean grayscale value (0-255). Bounding boxes are in original-image pixels. Time covers preprocessing, localization, analysis and rendering.
+Foreground/background percentages are **heuristic estimates** (mask pixels / all pixels), not semantic segmentation. Brightness is the mean grayscale value (0-255). Bounding boxes are in original-image pixels. Time covers preprocessing, localization, analysis and rendering. Times vary by run and machine.
 
 ### Original vs processed comparisons
 
@@ -222,6 +224,15 @@ Left: original image. Right: estimated garment mask (red tint) and bounding box 
 
 <img src="results/image_12_comparison.png" width="700" alt="image_12 comparison">
 
+### Error handling test
+
+Invalid files are rejected by `src/validation.py` with a clear message, and the app keeps running and processes any
+other valid images uploaded at the same time.
+
+| Test file | What it is | Expected behaviour | Result |
+|---|---|---|---|
+| `samples/invalid/fake.jpg` | A text file renamed to `.jpg` | Pillow cannot open it as an image, so it is rejected | Rejected with: "The file is corrupted or is not a readable image."; app did not crash |
+
 ## Demo
 - GitHub repository: https://github.com/sravanthi-28/Garment-Image-Analysis
-- Screen-recorded demo: `ADD YOUR DEMO LINK HERE`
+- Screen-recorded demo: https://drive.google.com/file/d/1Ol3OWgCHFn6rgGxdwZfm_wTcb8NCebAw/view?usp=sharing
